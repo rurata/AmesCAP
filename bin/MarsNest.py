@@ -134,6 +134,17 @@ parser.add_argument('-topo', '--topography', type=str, default=None,
     )
 )
 
+parser.add_argument('--grid_stride', type=int, default=None,
+    help=(
+        f"Draw every Nth cell line of the global grid. By default the\n"
+        f"stride keeps about {{0}} lines per tile edge (every line up to\n"
+        f"C{{0}}, every 8th at C384). Use 1 to draw every line.\n"
+        f"{{1}}Example:\n"
+        f"> MarsNest path_to_history/ --grid_stride 4"
+        f"{{2}}\n\n"
+    ).format(48, Green, Nclr)
+)
+
 parser.add_argument('--debug', action='store_true',
     help=(
         f"Use with any other argument to pass all Python errors and\n"
@@ -310,6 +321,25 @@ def is_child(poly_path_child,poly_path_parent):
 
 nskip=2 #skip a couple points in the topography file to speed-up plotting
 thick_line=0.5 #line thickness for individual cells
+max_lines_per_tile=48 #cell lines drawn per tile edge with the default stride
+
+
+def grid_line_indices(n_corners, stride=None):
+    '''
+    Indices of the cell lines to draw on a tile.
+
+    Args:
+        n_corners: number of cell corners along a tile edge (cells + 1)
+        stride: draw every stride-th line; None picks one that keeps
+            about max_lines_per_tile lines per edge
+    Returns:
+        1D array of indices, always including both tile edges
+    '''
+    n_cells = n_corners - 1
+    if stride is None:
+        stride = -(-n_cells // max_lines_per_tile)  # ceiling division
+    stride = max(1, int(stride))
+    return np.unique(np.r_[np.arange(0, n_corners, stride), n_corners - 1])
 
 # Topography file used on NAS when ``-topo`` is not provided
 DEFAULT_TOPO = ''
@@ -387,7 +417,7 @@ def main():
             _,basename = extract_path_basename(name) #Extract path and basename at two objects
             #Plot the grid only for the mother
             if 'nest' not in basename:
-                for i in range(0,grid_lon.shape[0]):
+                for i in grid_line_indices(grid_lon.shape[0], args.grid_stride):
                     plt.plot(x[:,i],   y[:,i], '-k',lw= thick_line) #vertical
                     plt.plot(x[i,:],   y[i,:], '-k',lw= thick_line) #horizontal
                 #Add tile number

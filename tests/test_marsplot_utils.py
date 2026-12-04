@@ -100,5 +100,51 @@ class TestLongitudeRange(unittest.TestCase):
         self.assertEqual(len(loni), 12)
 
 
+class TestOverwriteDim(unittest.TestCase):
+    """``{...}`` dimension overrides in Main/2nd Variable."""
+
+    def test_2d_tod_kept_in_any_position(self):
+        for txt in ['atmos_diurn.temp{tod=3;lev=50}',
+                    'atmos_diurn.temp{lev=50;tod=3}']:
+            var, ls, lev, tod = MarsPlot.get_overwrite_dim_2D(
+                txt, '2D_lon_lat', None, None, None)
+            self.assertEqual(var, 'atmos_diurn.temp')
+            np.testing.assert_array_equal(lev, [50.])
+            np.testing.assert_array_equal(tod, [3.])
+
+    def test_2d_no_tod_returns_none(self):
+        out = MarsPlot.get_overwrite_dim_2D(
+            'atmos_average.temp{ls=270;lev=50}', '2D_lon_lat',
+            None, None, None)
+        np.testing.assert_array_equal(out[1], [270.])
+        self.assertIsNone(out[3])
+
+    def test_1d_tod_kept_in_any_position(self):
+        out = MarsPlot.get_overwrite_dim_1D(
+            'atmos_diurn.temp{tod=3;lat=0}', None, None, None, None, None)
+        np.testing.assert_array_equal(out[2], [0.])
+        np.testing.assert_array_equal(out[5], [3.])
+
+    def test_1d_ls_accepted_without_warning(self):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            out = MarsPlot.get_overwrite_dim_1D(
+                'atmos_average.temp{ls=270}', None, None, None, None, None)
+        np.testing.assert_array_equal(out[1], [270.])
+        self.assertNotIn('ignoring dimension', buf.getvalue())
+
+    def test_1d_unknown_dimension_warns(self):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            out = MarsPlot.get_overwrite_dim_1D(
+                'atmos_average.temp{time=270}', None, None, None, None, None)
+        self.assertIsNone(out[1])
+        self.assertIn('ignoring dimension: time', buf.getvalue())
+
+
 if __name__ == '__main__':
     unittest.main()

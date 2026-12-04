@@ -56,6 +56,18 @@ class TestMarsNest(unittest.TestCase):
         self.assertTrue(os.path.exists(output))
         self.assertGreater(os.path.getsize(output), 0)
 
+    def test_grid_stride_option(self):
+        history = os.path.join(self.test_dir, 'history')
+        os.mkdir(history)
+        write_grid_spec(os.path.join(history, 'grid_spec.tile1.nc'),
+                        (0., 90.), (-45., 45.), n=96)
+
+        result = self.run_mars_nest([history, '--grid_stride', '4'])
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(os.path.exists(os.path.join(history,
+                                                    'nest_layout.pdf')))
+
     def test_missing_grid_spec_files_is_an_error(self):
         result = self.run_mars_nest([self.test_dir])
 
@@ -68,6 +80,7 @@ class TestMarsNest(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn('input_path', result.stdout)
         self.assertIn('-topo', result.stdout)
+        self.assertIn('--grid_stride', result.stdout)
 
 
 if __name__ == '__main__':

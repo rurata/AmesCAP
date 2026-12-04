@@ -219,6 +219,16 @@ class TestMarsCalendar(BaseTestCase):
         # The difference should be approximately 360
         self.assertAlmostEqual(values[0][1], regular_values[0][1] + 360, delta=1)
     
+    def test_two_values_rejected_with_clear_message(self):
+        """Two values (no step) are not a valid range"""
+        cmd = [sys.executable, '-m', 'bin.MarsCalendar', '-ls', '90', '180']
+        result = subprocess.run(cmd, capture_output=True, text=True,
+                                cwd=self.test_dir,
+                                env=dict(os.environ, PWD=self.test_dir))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('start stop step', result.stdout)
+        self.assertIn('got 2', result.stdout)
+
     def test_help_message(self):
         """Test that help message can be displayed"""
         result = self.run_mars_calendar(['-h'])

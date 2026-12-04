@@ -1536,6 +1536,11 @@ def get_overwrite_dim_2D(varfull_bracket, plot_type, fdim1, fdim2, ftod):
         print(f"{Yellow}*** Error: use semicolon ';' to separate dimensions "
               f"'{{}}'{Nclr}")
 
+    # Time of day is only set when ``tod`` appears in the brackets.
+    # Initialized once, outside the loop, so a ``tod`` entry is kept
+    # wherever it appears in the list (e.g., ``{tod=3;lev=50}``).
+    ftod_out = None
+
     for i in range(0, ndim_update):
         # Check if the requested dimension exists:
         if (split_dim[i].split("=")[0] not in
@@ -1579,8 +1584,6 @@ def get_overwrite_dim_2D(varfull_bracket, plot_type, fdim1, fdim2, ftod):
                 fdim_out1 = filter_input(split_dim[i].split("=")[1], "float")
             if split_dim[i].split("=")[0] == "lev":
                 fdim_out2 = filter_input(split_dim[i].split("=")[1], "float")
-
-        ftod_out = None
 
         if split_dim[i].split("=")[0] == "tod":
             # Always get time of day
@@ -1657,13 +1660,17 @@ def get_overwrite_dim_1D(varfull_bracket, t_in, lat_in, lon_in, lev_in,
 
     # Split to different blocks (e.g., lat = 3. and lon = 20)
     split_dim = overwrite_txt.split(";")
+    # Time of day is only set when ``tod`` appears in the brackets.
+    # Initialized once, outside the loop, so a ``tod`` entry is kept
+    # wherever it appears in the list (e.g., ``{tod=3;lat=0}``).
+    ftod_out = None
     for i in range(0, ndim_update):
         # Check if requested dimension exists:
-        if split_dim[i].split("=")[0] not in ["time", "lev", "lon", "lat",
+        if split_dim[i].split("=")[0] not in ["ls", "lev", "lon", "lat",
                                               "tod"]:
             print(f"{Yellow}*** Warning*** ignoring dimension: "
                   f"{split_dim[i].split('=')[0]} because it is not recognized."
-                  f"Valid dimensions = time, lev, lon, lat, or tod{Nclr}")
+                  f"Valid dimensions = ls, lev, lon, lat, or tod{Nclr}")
         if split_dim[i].split("=")[0] == "ls":
             t_out = filter_input(split_dim[i].split("=")[1], "float")
         if split_dim[i].split("=")[0] == "lat":
@@ -1674,7 +1681,6 @@ def get_overwrite_dim_1D(varfull_bracket, t_in, lat_in, lon_in, lev_in,
             lev_out = filter_input(split_dim[i].split("=")[1], "float")
 
         # Always get time of day
-        ftod_out = None
         if split_dim[i].split("=")[0] == "tod":
             ftod_out = filter_input(split_dim[i].split("=")[1], "float")
     # .. note:: filter_input() converts text ("3" or "4,5") to variable:
@@ -1815,9 +1821,9 @@ def make_template():
         customFileIN.write("# Square brackets support the following expressions: sqrt, log, exp, abs, min, max, & mean.\n")
         customFileIN.write("# \n")
         customFileIN.write("# ========================================= FREE DIMENSIONS =========================================\n")
-        customFileIN.write("# Dimensions can be ``time``, ``lev``, ``lat``, ``lon``, or ``tod``.\n")
+        customFileIN.write("# Dimensions can be ``ls``, ``lev``, ``lat``, ``lon``, or ``tod``.\n")
         customFileIN.write("# Dimensions default to None when a value or range is not specified. None corresponds to: \n")
-        customFileIN.write("#    time = -1      The last (most recent) timestep (Nt).\n")
+        customFileIN.write("#    ls   = -1      The last (most recent) timestep (Nt).\n")
         customFileIN.write("#    lev  = sfc     Nz for *.nc files, 0 for *_pstd.nc files.\n")
         customFileIN.write("#    lat  = 0       Equator\n")
         customFileIN.write("#    lon  = ``all``   Zonal average over all longitudes\n")
@@ -1829,7 +1835,7 @@ def make_template():
         customFileIN.write("#    dimension name. Separate the arguments with semi-colons ``;`` \n")
         customFileIN.write("#        e.g., Main Variable = atmos_average.temp{ls = 90; lev= 5.,10; lon= all; lat=45} \n")
         customFileIN.write("#    Values must correspond to the units of the variable in the file: \n")
-        customFileIN.write("#        time [Ls], lev [Pa/m], lon [+/-180°], and lat [°]. \n")
+        customFileIN.write("#        ls [°], lev [Pa/m], lon [+/-180°], and lat [°]. \n")
         customFileIN.write("# * You can only select a time of day (tod) in diurn files using this syntax: \n")
         customFileIN.write("#        e.g., Main Variable = atmos_diurn.ps{tod = 20} \n")
         customFileIN.write("# You can also specify the fontsize in Title using curvy brackets and ``size``:\n")

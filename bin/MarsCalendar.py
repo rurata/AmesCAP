@@ -224,8 +224,10 @@ def parse_array(len_input):
         input_as_arr = np.arange(start, stop, step)
 
     else:
-        print(f"{Red}ERROR either ``[-ls --ls]`` or ``[-sol --sol]`` are "
-              f"required. See ``MarsCalendar -h`` for additional "
+        print(f"{Red}ERROR ``[-ls --ls]`` and ``[-sol --sol]`` take either "
+              f"one value (e.g., ``-ls 90``) or three values "
+              f"``start stop step`` (e.g., ``-ls 90 180 10``); got "
+              f"{len(len_input)}. See ``MarsCalendar -h`` for additional "
               f"help.{Nclr}")
         sys.exit(1)
     return(input_as_arr)
